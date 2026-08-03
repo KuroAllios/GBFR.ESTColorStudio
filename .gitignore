@@ -1,0 +1,12 @@
+bin/
+obj/
+.vs/
+*.user
+debug-capture.json
+debug-capture.txt
+discovery.json
+discovery-control.json
+observations.json
+runtime-status.json
+profiles.v1.backup.json
+Editor/*.json

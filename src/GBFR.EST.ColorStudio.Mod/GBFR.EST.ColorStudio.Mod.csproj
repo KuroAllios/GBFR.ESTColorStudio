@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net9.0-windows</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks><EnableDynamicLoading>true</EnableDynamicLoading>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <AssemblyName>GBFR.EST.ColorStudio.Mod</AssemblyName>
+    <ReloadedIIPath Condition="'$(ReloadedIIPath)' == ''">C:\Reloaded-II</ReloadedIIPath>
+    <ReloadedHooksReferencePath Condition="'$(ReloadedHooksReferencePath)' == ''">$(ReloadedIIPath)\Mods\gbfr.qol.unlockedtowncameraadjustment</ReloadedHooksReferencePath>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\GBFR.EST.ColorStudio.Core\GBFR.EST.ColorStudio.Core.csproj" />
+    <Reference Include="Reloaded.Mod.Interfaces"><HintPath>$(ReloadedIIPath)\Reloaded.Mod.Interfaces.dll</HintPath><Private>true</Private></Reference>
+    <Reference Include="Reloaded.Hooks.Definitions"><HintPath>$(ReloadedHooksReferencePath)\Reloaded.Hooks.Definitions.dll</HintPath><Private>true</Private></Reference>
+    <Reference Include="Reloaded.Hooks.ReloadedII.Interfaces"><HintPath>$(ReloadedHooksReferencePath)\Reloaded.Hooks.ReloadedII.Interfaces.dll</HintPath><Private>true</Private></Reference>
+  </ItemGroup>
+</Project>

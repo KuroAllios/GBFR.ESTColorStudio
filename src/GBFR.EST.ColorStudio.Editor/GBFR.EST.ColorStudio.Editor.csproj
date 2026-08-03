@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType><TargetFramework>net9.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable>
+    <AssemblyName>GBFR.EST.ColorStudio.Editor</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup><ProjectReference Include="..\GBFR.EST.ColorStudio.Core\GBFR.EST.ColorStudio.Core.csproj" /></ItemGroup>
+</Project>

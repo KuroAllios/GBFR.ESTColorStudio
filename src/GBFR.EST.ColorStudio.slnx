@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="GBFR.EST.ColorStudio.Core/GBFR.EST.ColorStudio.Core.csproj" />
+  <Project Path="GBFR.EST.ColorStudio.Mod/GBFR.EST.ColorStudio.Mod.csproj" />
+  <Project Path="GBFR.EST.ColorStudio.Editor/GBFR.EST.ColorStudio.Editor.csproj" />
+</Solution>
