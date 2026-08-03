@@ -43,6 +43,12 @@ Use one skill per capture when possible. This makes the observed effects easier 
 
 Click the status badge on a layer to mark it tested or unsafe. Unsafe layers are never written by the runtime. Remove irrelevant external sources from the **Plausible external sources** list.
 
+## Disclaimer
+
+This tool can change character effects, weapon glows, and some UI elements. It only recolors RGB blend layers applied to grayscale textures. Effects that use colored textures work differently and may not recolor at all.
+
+This project was 100% AI-coded. Review the included source before use or redistribution.
+
 ## Notes
 
 - The tool changes RGB values already present in a live EST record. It cannot recolor effects that use a fully colored texture without a controllable RGB layer.
