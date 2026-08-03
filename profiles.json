@@ -1,0 +1,9 @@
+{
+  "SchemaVersion": 2,
+  "GameBuild": {
+    "ExecutableSha256": "1bbbec61aab7f75fe328cf6bfe0247ebdbcec6c404cec12c032b8ffa41d22102",
+    "HookRva": "0x2386DD0"
+  },
+  "Characters": [],
+  "Profiles": []
+}

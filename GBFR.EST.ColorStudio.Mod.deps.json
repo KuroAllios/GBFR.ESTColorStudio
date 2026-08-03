@@ -1,0 +1,81 @@
+{
+  "runtimeTarget": {
+    "name": ".NETCoreApp,Version=v9.0",
+    "signature": ""
+  },
+  "compilationOptions": {},
+  "targets": {
+    ".NETCoreApp,Version=v9.0": {
+      "GBFR.EST.ColorStudio.Mod/1.0.0": {
+        "dependencies": {
+          "GBFR.EST.ColorStudio.Core": "1.0.0",
+          "Reloaded.Hooks.Definitions": "1.11.0.0",
+          "Reloaded.Hooks.ReloadedII.Interfaces": "1.9.0.0",
+          "Reloaded.Mod.Interfaces": "2.5.0.0"
+        },
+        "runtime": {
+          "GBFR.EST.ColorStudio.Mod.dll": {}
+        }
+      },
+      "GBFR.EST.ColorStudio.Core/1.0.0": {
+        "runtime": {
+          "GBFR.EST.ColorStudio.Core.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      },
+      "Reloaded.Hooks.Definitions/1.11.0.0": {
+        "runtime": {
+          "Reloaded.Hooks.Definitions.dll": {
+            "assemblyVersion": "1.11.0.0",
+            "fileVersion": "1.11.0.0"
+          }
+        }
+      },
+      "Reloaded.Hooks.ReloadedII.Interfaces/1.9.0.0": {
+        "runtime": {
+          "Reloaded.Hooks.ReloadedII.Interfaces.dll": {
+            "assemblyVersion": "1.9.0.0",
+            "fileVersion": "1.9.0.0"
+          }
+        }
+      },
+      "Reloaded.Mod.Interfaces/2.5.0.0": {
+        "runtime": {
+          "Reloaded.Mod.Interfaces.dll": {
+            "assemblyVersion": "2.5.0.0",
+            "fileVersion": "2.5.0.0"
+          }
+        }
+      }
+    }
+  },
+  "libraries": {
+    "GBFR.EST.ColorStudio.Mod/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "GBFR.EST.ColorStudio.Core/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "Reloaded.Hooks.Definitions/1.11.0.0": {
+      "type": "reference",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "Reloaded.Hooks.ReloadedII.Interfaces/1.9.0.0": {
+      "type": "reference",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "Reloaded.Mod.Interfaces/2.5.0.0": {
+      "type": "reference",
+      "serviceable": false,
+      "sha512": ""
+    }
+  }
+}

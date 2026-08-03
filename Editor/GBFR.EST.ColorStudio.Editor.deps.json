@@ -1,0 +1,39 @@
+{
+  "runtimeTarget": {
+    "name": ".NETCoreApp,Version=v9.0",
+    "signature": ""
+  },
+  "compilationOptions": {},
+  "targets": {
+    ".NETCoreApp,Version=v9.0": {
+      "GBFR.EST.ColorStudio.Editor/1.0.0": {
+        "dependencies": {
+          "GBFR.EST.ColorStudio.Core": "1.0.0"
+        },
+        "runtime": {
+          "GBFR.EST.ColorStudio.Editor.dll": {}
+        }
+      },
+      "GBFR.EST.ColorStudio.Core/1.0.0": {
+        "runtime": {
+          "GBFR.EST.ColorStudio.Core.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      }
+    }
+  },
+  "libraries": {
+    "GBFR.EST.ColorStudio.Editor/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "GBFR.EST.ColorStudio.Core/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    }
+  }
+}
