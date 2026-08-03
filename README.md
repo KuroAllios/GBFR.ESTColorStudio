@@ -1,27 +1,50 @@
 # GBFR EST Color Studio
 
-An open-source Reloaded II mod and local palette editor for authoring Granblue Fantasy: Relink EST RGB color profiles.
+Create and test RGB palette changes for Granblue Fantasy: Relink EST effects through Reloaded II.
+
+## Requirements
+
+- Granblue Fantasy: Relink on the game build supported by this release. The expected executable hash is in `profiles.json`.
+- Reloaded II.
+- Reloaded dependencies: `gbfrelink.utility.manager` and `reloaded.sharedlib.hooks`.
+- .NET 9 Desktop Runtime to run the editor.
 
 ## Install
 
-1. Install Reloaded II and its required GBFR dependencies.
-2. Copy the complete `GBFR.EST.ColorStudio` folder to `C:\Reloaded-II\Mods`.
-3. Start `Editor\GBFR.EST.ColorStudio.Editor.exe` to create and edit local palettes.
-4. Start the game through Reloaded II.
+1. Close the game and Reloaded II.
+2. Extract this archive so the final path is:
 
-The included `profiles.json` is intentionally blank. It contains no captures, logs, or personal palettes.
+   ```text
+   C:\Reloaded-II\Mods\GBFR.EST.ColorStudio\ModConfig.json
+   ```
 
-## Security and scope
+3. Start Reloaded II and make sure **GBFR EST Color Studio** is enabled.
+4. Run `Editor\GBFR.EST.ColorStudio.Editor.exe`.
+5. If Reloaded II is installed elsewhere, click **Reloaded Folder…** in the editor and select the Reloaded II folder that contains `Mods`.
 
-- No installer, downloader, updater, network access, telemetry, shell command execution, or registry changes.
-- The runtime mod uses Reloaded II's supported hook API to modify only the proven EST RGB fields in the running game.
-- The editor reads and writes local JSON profiles beside the mod.
-- Release hashes are in `SHA256SUMS.txt`; source is maintained in the `GBFR.EST.ColorStudio` project in this repository.
+## Create a palette
 
-Because the runtime is a game-process hook, some heuristic antivirus engines may flag it despite the source being auditable. Do not use packed, obfuscated, or republished builds without verifying their hashes.
+1. In **Character Palette**, create or select the destination character profile.
+2. Open **Discovery Capture** and select the same character.
+3. Enter a capture name, then click **Start source probe**.
+4. Use one skill in game, then click **Stop + review results**.
+5. Review the captured rows. Nothing is added to a profile yet.
+6. Return to the desired character profile and click **Commit results to selected profile**.
+7. Open the Character, Weapon, or Auxiliary tab. New layers start disabled.
+8. Enable one layer, choose its swatch color, then click **Apply Live**.
 
-## Compatibility
+Use one skill per capture when possible. This makes the observed effects easier to identify.
 
-This build targets game executable SHA-256 `1bbbec61aab7f75fe328cf6bfe0247ebdbcec6c404cec12c032b8ffa41d22102` and hook RVA `0x2386DD0`.
+## Layer types
 
-If the game updates, disable the mod until a compatible build is released.
+- **Character layers**: effects owned by the selected player character.
+- **Weapon layers**: verified weapon-model glow layers. They are not guaranteed to be combat VFX.
+- **Auxiliary candidates**: other owners observed during the skill, such as summons or shared systems. Test these one at a time.
+
+Click the status badge on a layer to mark it tested or unsafe. Unsafe layers are never written by the runtime. Remove irrelevant external sources from the **Plausible external sources** list.
+
+## Notes
+
+- The tool changes RGB values already present in a live EST record. It cannot recolor effects that use a fully colored texture without a controllable RGB layer.
+- A game update can move the hook location. Disable the mod until a compatible update is available if Reloaded reports a signature mismatch.
+- `SHA256SUMS.txt` contains hashes for the files in this release.
