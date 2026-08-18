@@ -33,8 +33,8 @@ public sealed class ProfileDocument
 
 public sealed class GameBuildInfo
 {
-    public string ExecutableSha256 { get; set; } = "1bbbec61aab7f75fe328cf6bfe0247ebdbcec6c404cec12c032b8ffa41d22102";
-    public string HookRva { get; set; } = "0x2386DD0";
+    public string ExecutableSha256 { get; set; } = "f827f3c13caa90b290fab2fe7e28165a80448fde0a3f7a96d79dac6b8343ff2a";
+    public string HookRva { get; set; } = "0x2387D70";
 }
 
 public sealed class CharacterColorProfile

@@ -2,7 +2,7 @@
   "ModId": "GBFR.EST.ColorStudio",
   "ModName": "GBFR EST Color Studio",
   "ModAuthor": "experimental research",
-  "ModVersion": "0.1.0",
+  "ModVersion": "0.2.0",
   "ModDescription": "Applies user-authored runtime EST color profiles by object and effect ID.",
   "ModDll": "GBFR.EST.ColorStudio.Mod.dll",
   "ModIcon": "",

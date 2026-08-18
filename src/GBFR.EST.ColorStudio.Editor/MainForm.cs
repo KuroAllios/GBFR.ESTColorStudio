@@ -52,7 +52,7 @@ public sealed class MainForm:Form
     {
         _discovery.Columns.Add(new DataGridViewTextBoxColumn{HeaderText="Owner",DataPropertyName=nameof(DiscoveryFinding.ObjectHex),FillWeight=55});_discovery.Columns.Add(new DataGridViewTextBoxColumn{HeaderText="Effect",DataPropertyName=nameof(DiscoveryFinding.EffectId),FillWeight=45});_discovery.Columns.Add(new DataGridViewTextBoxColumn{HeaderText="Runtime type",DataPropertyName=nameof(DiscoveryFinding.VtableHex),FillWeight=65});_discovery.Columns.Add(new DataGridViewTextBoxColumn{HeaderText="Samples",DataPropertyName=nameof(DiscoveryFinding.CaptureSamples),FillWeight=45});_discovery.Columns.Add(new DataGridViewTextBoxColumn{HeaderText="Active window",DataPropertyName=nameof(DiscoveryFinding.ActiveWindow),FillWeight=70});_discovery.Columns.Add(new DataGridViewTextBoxColumn{HeaderText="Native RGB peak",DataPropertyName=nameof(DiscoveryFinding.PeakRange)});_discovery.DataSource=_findings;
         var root=new TableLayoutPanel{Dock=DockStyle.Fill,RowCount=3,Padding=new Padding(10)};root.RowStyles.Add(new RowStyle(SizeType.AutoSize));root.RowStyles.Add(new RowStyle(SizeType.Percent,100));root.RowStyles.Add(new RowStyle(SizeType.AutoSize));root.Controls.Add(_discoveryState,0,0);root.Controls.Add(_discovery,0,1);
-        var actions=new FlowLayoutPanel{AutoSize=true};actions.Controls.Add(_discoveryCharacter);actions.Controls.Add(_captureName);_captureToggle.Click+=(_,_)=>ToggleCapture();actions.Controls.Add(_captureToggle);actions.Controls.Add(Button("Commit results to selected profile",CommitCapture));actions.Controls.Add(Button("Attach selected auxiliary",AttachSelectedAuxiliary));actions.Controls.Add(Button("Clear",()=>DiscoveryCommand("Clear")));actions.Controls.Add(Button("Open reports",OpenReports));root.Controls.Add(actions,0,2);return root;
+        var actions=new FlowLayoutPanel{AutoSize=true};actions.Controls.Add(_discoveryCharacter);actions.Controls.Add(_captureName);_captureToggle.Click+=(_,_)=>ToggleCapture();actions.Controls.Add(_captureToggle);actions.Controls.Add(Button("Commit results to selected profile",CommitCapture));actions.Controls.Add(Button("Attach selected auxiliary",AttachSelectedAuxiliary));actions.Controls.Add(Button("Resync VTables",ResyncVtables));actions.Controls.Add(Button("Clear",()=>DiscoveryCommand("Clear")));actions.Controls.Add(Button("Open reports",OpenReports));root.Controls.Add(actions,0,2);return root;
     }
     private Control BuildCommandBar(){var p=new FlowLayoutPanel{Dock=DockStyle.Bottom,Height=55,Padding=new Padding(10),FlowDirection=FlowDirection.RightToLeft,BackColor=Color.FromArgb(235,237,240)};var apply=Button("Apply Live",()=>Save(true));apply.BackColor=Color.MediumSeaGreen;apply.ForeColor=Color.White;apply.Font=new Font(Font,FontStyle.Bold);p.Controls.Add(apply);p.Controls.Add(Button("Save",()=>Save(false)));p.Controls.Add(Button("Reloaded Folder…",SelectReloadedFolder));return p;}
 
@@ -133,6 +133,51 @@ public sealed class MainForm:Form
     private void AttachSelectedAuxiliary()
     {
         if(_discovery.CurrentRow?.DataBoundItem is not DiscoveryFinding finding||_discoveryCharacter.SelectedItem is not CharacterEntry entry)return;CharacterColorProfile c=_characters.FirstOrDefault(x=>x.ObjectId==entry.ObjectId)??new CharacterColorProfile{Name=$"{entry.Name} VFX Colors",CharacterCode=entry.Code,ObjectId=entry.ObjectId};if(!_characters.Contains(c))_characters.Add(c);ColorTarget? target=c.Targets.FirstOrDefault(x=>(x.OwnerObjectId??c.ObjectId)==finding.ObjectId&&x.VtableRva==finding.VtableRva);if(target is null){target=new ColorTarget{Label=$"Auxiliary 0x{finding.ObjectId:X} / {finding.VtableHex}",OwnerObjectId=finding.ObjectId,VtableRva=finding.VtableRva,Enabled=false};c.Targets.Add(target);foreach(var p in c.Palettes)p.Colors[target.Id]="#FF00FF";}if(!target.ObservedEffectIds.Contains(finding.EffectId))target.ObservedEffectIds.Add(finding.EffectId);string capture=string.IsNullOrWhiteSpace(_captureName.Text)?"Scoped capture":_captureName.Text.Trim();if(!target.ObservedCaptures.Contains(capture))target.ObservedCaptures.Add(capture);_characterProfiles.SelectedItem=c;_selectedTarget=target;RefreshTargets();_runtime.Text=$"Attached auxiliary owner 0x{finding.ObjectId:X}, RVA {finding.VtableHex}, to {entry.Name}. It remains disabled until tested.";
+    }
+    private void ResyncVtables()
+    {
+        if(Current is not { } c){MessageBox.Show(this,"Select a character profile first.","Resync",MessageBoxButtons.OK,MessageBoxIcon.Information);return;}
+        if(_findings.Count==0){MessageBox.Show(this,"No discovery findings loaded. Run a capture first, then resync.","Resync",MessageBoxButtons.OK,MessageBoxIcon.Information);return;}
+        var findingsByVtable=new Dictionary<long,HashSet<int>>();
+        foreach(var f in _findings.Where(x=>x.ObjectId==c.ObjectId||c.PlausibleWeapons.Any(w=>w.ObjectId==x.ObjectId)))
+        {
+            if(!findingsByVtable.TryGetValue(f.VtableRva,out var set)){set=[];findingsByVtable[f.VtableRva]=set;}
+            set.Add(f.EffectId);
+        }
+        int skipped=0;var log=new System.Text.StringBuilder();var unmatched=new List<string>();
+        var staleTargets=new List<(ColorTarget Target,HashSet<int> Effects)>();
+        foreach(var target in c.Targets.Where(t=>t.ObservedEffectIds.Count>0))
+        {
+            if(findingsByVtable.ContainsKey(target.VtableRva)){skipped++;continue;}
+            staleTargets.Add((target,new HashSet<int>(target.ObservedEffectIds)));
+        }
+        if(staleTargets.Count==0){MessageBox.Show(this,$"No vtable updates needed. {skipped} target(s) already match current findings.","Resync complete",MessageBoxButtons.OK,MessageBoxIcon.Information);return;}
+        var candidates=new List<(ColorTarget Target,long NewRva,int Overlap,int TargetCount,int FindingCount)>();
+        foreach(var(target,effects) in staleTargets)
+        {
+            foreach(var(rva,fxSet) in findingsByVtable)
+            {
+                int overlap=fxSet.Count(e=>effects.Contains(e));
+                if(overlap>0)candidates.Add((target,rva,overlap,effects.Count,fxSet.Count));
+            }
+        }
+        candidates.Sort((a,b)=>{int cmp=b.Overlap.CompareTo(a.Overlap);if(cmp!=0)return cmp;float ra=(float)a.Overlap/Math.Max(a.TargetCount,a.FindingCount),rb=(float)b.Overlap/Math.Max(b.TargetCount,b.FindingCount);return rb.CompareTo(ra);});
+        var claimedRvas=new HashSet<long>();var resolvedTargets=new HashSet<ColorTarget>();
+        foreach(var(target,newRva,overlap,tCount,_) in candidates)
+        {
+            if(resolvedTargets.Contains(target)||claimedRvas.Contains(newRva))continue;
+            long oldRva=target.VtableRva;target.VtableRva=newRva;
+            claimedRvas.Add(newRva);resolvedTargets.Add(target);
+            log.AppendLine($"  {target.Label}: 0x{oldRva:X} → 0x{newRva:X} ({overlap}/{tCount} effectIds matched)");
+        }
+        foreach(var(target,_) in staleTargets.Where(x=>!resolvedTargets.Contains(x.Target)))
+            unmatched.Add($"  {target.Label} (0x{target.VtableRva:X}) — no matching new vtable found");
+        int updated=resolvedTargets.Count;
+        if(updated==0){MessageBox.Show(this,$"Could not match any stale targets to new vtables.\n\n{string.Join("\n",unmatched)}","Resync failed",MessageBoxButtons.OK,MessageBoxIcon.Warning);return;}
+        string summary=$"Updated {updated} vtable RVA(s), {skipped} already current.\n\n{log}";
+        if(unmatched.Count>0)summary+=$"\nUnmatched ({unmatched.Count}):\n{string.Join("\n",unmatched)}\n";
+        RefreshTargets();
+        if(MessageBox.Show(this,$"{summary}\nSave now?","Resync complete",MessageBoxButtons.YesNo,MessageBoxIcon.Question)==DialogResult.Yes)Save(false);
     }
     private void ToggleCapture(){if(!_captureRunning){_captureRunning=true;_captureToggle.Text="Stop + review results";DiscoveryCommand("Start");}else{_captureRunning=false;_captureToggle.Text="Start source probe";DiscoveryCommand("Stop");}}
     private void CommitCapture(){if(_discoveryCharacter.SelectedItem is not CharacterEntry entry||Current is not { } current||current.ObjectId!=entry.ObjectId){MessageBox.Show(this,"Select the destination character profile in the left pane before committing this capture. Capture results are never merged automatically.","Choose capture destination",MessageBoxButtons.OK,MessageBoxIcon.Information);return;}MergeCharacterAndWeapons();Save(false);}
